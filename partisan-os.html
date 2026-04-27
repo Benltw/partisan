@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partisan · The Operating System for Political Professionals</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* partisan.community palette */
+  --navy: #00014F;
+  --navy-deep: #000138;
+  --bg-light: #f2f2f2;
+  --bg-white: #ffffff;
+  --text-dark: #212121;
+  --text-body: #303030;
+  --text-muted: #666666;
+  --text-dim: #999999;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: rgba(255,255,255,0.6);
+  --text-on-dark-dim: rgba(255,255,255,0.35);
+  --glow: #f7fade;
+  --glow-rgb: 247, 250, 222;
+  --green: #22c55e;
+  --green-muted: rgba(34,197,94,0.12);
+  --orange: #e8622c;
+  --orange-hover: #f07040;
+  --link-blue: #0099ff;
+  --border-light: #dddddd;
+  --border-dark: rgba(255,255,255,0.1);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+  --tag-light-bg: rgba(0,0,0,0.04);
+  --tag-light-border: rgba(0,0,0,0.08);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ===== TYPOGRAPHY ===== */
+.mono {
+  font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-label {
+  font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 24px;
+  color: var(--text-dark);
+}
+
+.section-desc {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 380px;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* ===== NAVIGATION (dark, over hero) ===== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(0, 1, 79, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-dark);
+  padding: 0 40px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+}
+
+.nav-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-on-dark);
+}
+
+.nav-logo-text {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nav-logo-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--text-on-dark);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.nav-beta {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-left: -4px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+
+.nav-links a {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text-on-dark-muted);
+  transition: all 0.2s;
+}
+
+.nav-links a:hover { color: var(--text-on-dark); background: rgba(255,255,255,0.08); }
+.nav-links a.active { color: var(--text-on-dark); background: rgba(255,255,255,0.1); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-on-dark-muted);
+  font-size: 13px;
+  min-width: 200px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.nav-search:hover { border-color: rgba(255,255,255,0.25); }
+.nav-search svg { opacity: 0.5; }
+
+.nav-search-shortcut {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-on-dark-dim);
+  background: rgba(255,255,255,0.08);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.nav-bell {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  color: var(--text-on-dark-muted);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.nav-bell:hover { background: rgba(255,255,255,0.08); }
+
+.btn-ask {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  border: none;
+  background: var(--text-on-dark);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ask:hover { background: var(--glow); }
+
+.nav-lang {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  font-size: 11px; font-weight: 600;
+  color: var(--text-on-dark-muted);
+  cursor: pointer;
+}
+
+/* ===== LIVE TICKER ===== */
+.ticker {
+  background: var(--navy-deep);
+  border-bottom: 1px solid var(--border-dark);
+  height: 40px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticker-label {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  z-index: 2;
+  background: var(--navy-deep);
+  height: 100%;
+}
+
+.ticker-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.ticker-label-text {
+  font-family: 'SF Mono', monospace;
+  font-size: 11px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.ticker-pct {
+  color: var(--green);
+  font-size: 12px; font-weight: 500; margin-left: 4px;
+}
+
+.ticker-track {
+  display: flex; gap: 40px;
+  animation: scroll 40s linear infinite;
+  white-space: nowrap;
+}
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  white-space: nowrap;
+}
+
+.ticker-badge {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px; border-radius: 3px; font-weight: 600;
+}
+
+.ticker-badge.pts { background: rgba(247,250,222,0.15); color: var(--glow); }
+.ticker-badge.pcs { background: rgba(0,153,255,0.15); color: var(--link-blue); }
+.ticker-badge.de { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+
+.ticker-tag {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.04em;
+  padding: 1px 6px; border-radius: 3px; font-weight: 500;
+}
+
+.ticker-tag.live { background: rgba(232,98,44,0.2); color: var(--orange); }
+.ticker-tag.new { background: rgba(34,197,94,0.15); color: var(--green); }
+
+/* ===== HERO (dark navy with glows) ===== */
+.hero {
+  position: relative;
+  padding: 100px 0 80px;
+  overflow: hidden;
+  min-height: 80vh;
+  background: var(--navy);
+  color: var(--text-on-dark);
+}
+
+/* Glow orbs — partisan.community style */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.hero::before {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(var(--glow-rgb), 0.7), transparent 70%);
+  top: -10%; left: 10%;
+}
+
+.hero::after {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(var(--glow-rgb), 0.5), transparent 70%);
+  bottom: 10%; right: 5%;
+}
+
+.hero-glow-3 {
+  position: absolute;
+  width: 350px; height: 350px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--glow-rgb), 0.4), transparent 70%);
+  filter: blur(60px);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.hero .container {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 18px;
+  border-radius: 40px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.04);
+  font-family: 'SF Mono', monospace;
+  font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+  margin-bottom: 32px;
+}
+
+.hero-badge svg { color: var(--glow); }
+
+.hero h1 {
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  margin-bottom: 28px;
+  color: var(--text-on-dark);
+}
+
+.hero h1 .accent { color: var(--glow); }
+
+.hero-desc {
+  font-size: 16px;
+  color: var(--text-on-dark-muted);
+  line-height: 1.65;
+  max-width: 480px;
+  margin-bottom: 36px;
+}
+
+.hero-buttons {
+  display: flex; gap: 12px;
+  margin-bottom: 64px;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  background: var(--text-on-dark);
+  color: var(--navy);
+  font-size: 14px; font-weight: 500;
+  border: none; cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover { background: var(--glow); }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  background: transparent;
+  color: var(--text-on-dark);
+  font-size: 14px;
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.35); }
+
+.hero-stats {
+  display: flex; gap: 48px;
+}
+
+.hero-stat-value {
+  font-size: 28px; font-weight: 400; letter-spacing: -0.02em;
+  color: var(--text-on-dark);
+}
+
+.hero-stat-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+  margin-top: 4px;
+}
+
+/* Dashboard Preview Card (dark card on dark hero) */
+.dashboard-card {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  backdrop-filter: blur(10px);
+}
+
+.dash-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+}
+
+.dash-dots { display: flex; gap: 6px; }
+.dash-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dash-dot.red { background: #ff5f57; }
+.dash-dot.yellow { background: #febc2e; }
+.dash-dot.green { background: #28c840; }
+
+.dash-title-bar, .dash-version {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+}
+
+.dash-trending { margin-bottom: 20px; }
+
+.dash-trending-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+}
+
+.dash-trending-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.dash-trending-name {
+  font-size: 18px; font-weight: 600;
+  color: var(--text-on-dark);
+  margin-bottom: 2px;
+}
+
+.dash-trending-role {
+  font-size: 13px;
+  color: var(--text-on-dark-muted);
+}
+
+.dash-trending-stat { text-align: right; }
+
+.dash-trending-number {
+  font-size: 28px; font-weight: 500;
+  color: var(--green);
+  letter-spacing: -0.02em;
+}
+
+.dash-trending-sublabel {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+}
+
+.dash-chart {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+
+.dash-chart-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+
+.dash-chart-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+}
+
+.dash-chart-pct { font-size: 12px; color: var(--green); font-weight: 500; }
+
+.sparkline { width: 100%; height: 50px; }
+.sparkline polyline { fill: none; stroke: rgba(255,255,255,0.3); stroke-width: 1.5; }
+
+.dash-metrics {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 14px;
+}
+
+.dash-metric {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.dash-metric-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+  margin-bottom: 6px;
+}
+
+.dash-metric-value {
+  font-size: 22px; font-weight: 500; letter-spacing: -0.02em;
+  color: var(--text-on-dark);
+}
+
+.dash-metric-change { font-size: 12px; margin-left: 6px; }
+.dash-metric-change.up { color: var(--green); }
+.dash-metric-change.down { color: #e85454; }
+
+.dash-suggest {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(247,250,222,0.08);
+  border: 1px solid rgba(247,250,222,0.15);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.dash-suggest-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(247,250,222,0.12);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  color: var(--glow);
+}
+
+.dash-suggest-title {
+  font-size: 14px; font-weight: 600;
+  color: var(--text-on-dark);
+  margin-bottom: 2px;
+}
+
+.dash-suggest-text {
+  font-size: 12px;
+  color: var(--text-on-dark-muted);
+}
+
+/* ===== LIGHT SECTIONS ===== */
+.section {
+  padding: 100px 0;
+  background: var(--bg-light);
+  border-top: 1px solid var(--border-light);
+}
+
+.section-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 48px;
+}
+
+.section-header-left { max-width: 600px; }
+.section-header-right { max-width: 380px; text-align: right; }
+
+.section-updated {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+
+/* ===== FILTER TAGS (light) ===== */
+.filters {
+  display: flex; gap: 8px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.filter-tag {
+  padding: 6px 16px; border-radius: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px solid var(--tag-light-border);
+  cursor: pointer; transition: all 0.2s;
+  background: transparent;
+}
+
+.filter-tag:hover { color: var(--text-dark); border-color: rgba(0,0,0,0.2); }
+.filter-tag.active { color: var(--text-dark); background: var(--bg-white); border-color: rgba(0,0,0,0.15); box-shadow: var(--card-shadow); }
+
+/* ===== INTELLIGENCE CARDS (white on light bg) ===== */
+.intel-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+}
+
+.intel-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 28px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  transition: all 0.2s;
+  box-shadow: var(--card-shadow);
+}
+
+.intel-card:hover { border-color: #bbb; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+.intel-card-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.intel-card-cat {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.intel-card-arrow { color: var(--text-dim); transition: color 0.2s; }
+.intel-card:hover .intel-card-arrow { color: var(--text-dark); }
+
+.intel-card-top { margin-bottom: 24px; }
+
+.intel-card h3 {
+  font-size: 20px; font-weight: 500;
+  letter-spacing: -0.02em; line-height: 1.3;
+  margin-bottom: 10px;
+  color: var(--text-dark);
+}
+
+.intel-card-desc {
+  font-size: 14px; color: var(--text-muted); line-height: 1.55;
+}
+
+.intel-card-metrics {
+  display: flex; gap: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+  margin-bottom: 16px;
+}
+
+.intel-metric-value {
+  font-size: 18px; font-weight: 500;
+  letter-spacing: -0.01em; color: var(--text-dark);
+}
+
+.intel-metric-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.intel-card-tags {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.intel-tag {
+  padding: 4px 10px; border-radius: 4px;
+  font-size: 12px; color: var(--text-muted);
+  border: 1px solid var(--tag-light-border);
+  background: var(--tag-light-bg);
+}
+
+.intel-card-footer {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 12px; color: var(--text-dim);
+}
+
+/* ===== MARKETPLACE (white cards) ===== */
+.market-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+
+.market-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex; gap: 16px;
+  transition: all 0.2s;
+  box-shadow: var(--card-shadow);
+}
+
+.market-card:hover { border-color: #bbb; }
+
+.market-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700;
+  color: var(--text-on-dark);
+  flex-shrink: 0;
+}
+
+.market-content { flex: 1; }
+
+.market-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 2px;
+}
+
+.market-name { font-size: 16px; font-weight: 600; color: var(--text-dark); }
+
+.market-verified {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green); background: var(--green-muted);
+  padding: 2px 8px; border-radius: 3px;
+}
+
+.market-type { font-size: 13px; color: var(--text-dim); margin-left: 4px; }
+
+.market-rating {
+  display: flex; align-items: center; gap: 4px;
+  margin-left: auto;
+  font-size: 14px; font-weight: 500; color: var(--text-dark);
+}
+
+.market-star { color: #f59e0b; font-size: 14px; }
+
+.market-desc {
+  font-size: 14px; color: var(--text-muted);
+  margin: 6px 0 10px; line-height: 1.5;
+}
+
+.market-footer { display: flex; justify-content: space-between; align-items: center; }
+
+.market-tags { display: flex; gap: 6px; }
+
+.market-tag {
+  padding: 3px 9px; border-radius: 4px;
+  font-size: 11px; color: var(--text-muted);
+  border: 1px solid var(--tag-light-border);
+  background: var(--tag-light-bg);
+}
+
+.market-location {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* ===== PEOPLE TABLE (light) ===== */
+.people-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--bg-white);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--border-light);
+}
+
+.people-table th {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  font-weight: 400;
+  background: var(--bg-light);
+}
+
+.people-table th:last-child { text-align: right; }
+
+.people-table td {
+  padding: 16px; border-bottom: 1px solid rgba(0,0,0,0.04);
+  vertical-align: middle;
+}
+
+.people-table tr:last-child td { border-bottom: none; }
+.people-table tbody tr:hover { background: rgba(0,0,0,0.015); }
+
+.people-rank { font-size: 14px; color: var(--text-dim); font-weight: 500; }
+
+.people-operator { display: flex; align-items: center; gap: 12px; }
+
+.people-avatar {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  color: var(--text-on-dark);
+}
+
+.people-avatar.lm { background: #00014F; }
+.people-avatar.mc { background: #2d1b69; }
+.people-avatar.ps { background: #0d5e3a; }
+.people-avatar.jn { background: #5e3a0d; }
+
+.people-name { font-weight: 600; font-size: 15px; color: var(--text-dark); }
+.people-role { font-size: 13px; color: var(--text-muted); }
+
+.people-signal {
+  font-size: 13px; color: var(--text-muted); max-width: 320px;
+}
+
+.people-tags-cell { display: flex; gap: 4px; }
+
+.people-tag {
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 10px; letter-spacing: 0.03em;
+  background: rgba(0,1,79,0.06);
+  color: var(--navy);
+  border: 1px solid rgba(0,1,79,0.12);
+}
+
+.people-views {
+  text-align: right; font-weight: 600;
+  color: var(--green); font-size: 15px;
+}
+
+.people-views-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim); font-weight: 400;
+}
+
+/* ===== EVENTS (light) ===== */
+.events-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+}
+
+.event-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 28px;
+  transition: all 0.2s;
+  box-shadow: var(--card-shadow);
+}
+
+.event-card:hover { border-color: #bbb; }
+
+.event-card-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.event-card-code {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.event-badge {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px; border-radius: 4px; font-weight: 600;
+}
+
+.event-badge.open { background: var(--green-muted); color: var(--green); }
+.event-badge.early { background: rgba(0,1,79,0.08); color: var(--navy); }
+
+.event-title {
+  font-size: 22px; font-weight: 500;
+  letter-spacing: -0.02em; margin-bottom: 8px;
+  color: var(--text-dark);
+}
+
+.event-date {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--text-muted); margin-bottom: 20px;
+}
+
+.event-date svg { color: var(--text-dim); }
+
+.event-metrics {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 20px;
+}
+
+.event-metric {
+  background: var(--bg-light);
+  border: 1px solid rgba(0,0,0,0.04);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.event-metric-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim); margin-bottom: 4px;
+}
+
+.event-metric-value {
+  font-size: 24px; font-weight: 500; letter-spacing: -0.02em;
+  font-family: 'SF Mono', monospace;
+  color: var(--text-dark);
+}
+
+.event-footer {
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.event-avatars { display: flex; align-items: center; gap: 8px; }
+.event-avatar-stack { display: flex; }
+
+.event-avatar-mini {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700;
+  margin-left: -4px;
+  border: 2px solid var(--bg-white);
+  color: var(--text-on-dark);
+}
+
+.event-avatar-mini:first-child { margin-left: 0; }
+.event-avatar-mini.plus { background: var(--border-light); color: var(--text-dim); font-size: 10px; }
+
+.event-network {
+  font-size: 12px; color: var(--text-dim);
+  display: flex; align-items: center; gap: 4px;
+}
+
+.btn-view {
+  padding: 8px 20px; border-radius: 50px;
+  border: 1px solid var(--border-light);
+  background: transparent; color: var(--text-dark);
+  font-size: 13px; cursor: pointer; transition: all 0.2s;
+}
+
+.btn-view:hover { background: var(--bg-white); border-color: #bbb; }
+
+/* ===== ADVISORY (dark navy section) ===== */
+.section.advisory-section {
+  background: var(--navy);
+  border-top: none;
+  color: var(--text-on-dark);
+}
+
+.advisory {
+  padding: 0;
+}
+
+.advisory-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.advisory .hero-badge { color: var(--text-on-dark-muted); }
+
+.advisory h2 {
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 400; letter-spacing: -0.03em; line-height: 1.1;
+  margin-bottom: 20px;
+  color: var(--text-on-dark);
+}
+
+.advisory h2 .accent { color: var(--glow); }
+
+.advisory-desc {
+  font-size: 15px; color: var(--text-on-dark-muted);
+  line-height: 1.65; margin-bottom: 32px; max-width: 400px;
+}
+
+.chat-card {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.chat-header {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+  margin-bottom: 20px;
+}
+
+.chat-msg {
+  padding: 16px; border-radius: 10px;
+  margin-bottom: 12px; font-size: 14px; line-height: 1.55;
+}
+
+.chat-msg.user {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.chat-msg.bot {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.chat-msg-label {
+  font-family: 'SF Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-dim);
+  margin-bottom: 8px;
+}
+
+.chat-msg-text { color: rgba(255,255,255,0.85); }
+
+.chat-list { list-style: none; margin: 8px 0; }
+
+.chat-list li {
+  padding: 2px 0; font-size: 13px;
+  color: var(--text-on-dark-muted);
+}
+
+.chat-list li::before { content: '• '; color: var(--glow); }
+.chat-list .highlight { color: var(--glow); font-weight: 500; }
+
+.chat-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-top: 16px;
+}
+
+.chat-action {
+  padding: 10px; border-radius: 50px;
+  text-align: center; font-size: 13px;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.chat-action.outline {
+  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent; color: var(--text-on-dark);
+}
+
+.chat-action.outline:hover { background: rgba(255,255,255,0.06); }
+
+.chat-action.filled {
+  border: none;
+  background: var(--text-on-dark);
+  color: var(--navy);
+  font-weight: 500;
+}
+
+.chat-action.filled:hover { background: var(--glow); }
+
+/* ===== FOOTER (light) ===== */
+.footer {
+  border-top: 1px solid var(--border-light);
+  padding: 60px 0 40px;
+  background: var(--bg-light);
+}
+
+.footer-inner {
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 40px;
+}
+
+.footer-brand { max-width: 300px; }
+
+.footer-logo {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+
+.footer-logo .nav-logo-text {
+  font-size: 16px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text-dark);
+}
+
+.footer-logo .nav-logo-icon {
+  background: var(--navy);
+  color: var(--text-on-dark);
+}
+
+.footer-tagline {
+  font-size: 14px; color: var(--text-muted);
+  line-height: 1.55; margin-bottom: 20px;
+}
+
+.footer-locations {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.footer-col-title {
+  font-family: 'SF Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+}
+
+.footer-col a {
+  display: block; font-size: 14px;
+  color: var(--text-muted); padding: 4px 0;
+  transition: color 0.2s;
+}
+
+.footer-col a:hover { color: var(--text-dark); }
+
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 48px; padding-top: 24px;
+  border-top: 1px solid var(--border-light);
+}
+
+.footer-copy {
+  font-family: 'SF Mono', monospace;
+  font-size: 11px; color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.footer-operators {
+  font-family: 'SF Mono', monospace;
+  font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text-dim);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+  .hero .container { grid-template-columns: 1fr; }
+  .dashboard-card { display: none; }
+  .intel-grid { grid-template-columns: 1fr; }
+  .market-grid { grid-template-columns: 1fr; }
+  .events-grid { grid-template-columns: 1fr; }
+  .advisory-inner { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .nav-links { display: none; }
+  .nav-search { display: none; }
+}
+
+@media (max-width: 640px) {
+  .container { padding: 0 20px; }
+  .nav { padding: 0 20px; }
+  .hero { padding: 60px 0 40px; }
+  .hero-stats { gap: 24px; flex-wrap: wrap; }
+  .section { padding: 60px 0; }
+  .section-header { flex-direction: column; gap: 16px; }
+  .section-header-right { text-align: left; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .people-table th:nth-child(3),
+  .people-table td:nth-child(3),
+  .people-table th:nth-child(4),
+  .people-table td:nth-child(4) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-icon">P</div>
+        <span class="nav-logo-text">Partisan</span>
+        <span class="nav-beta">BETA</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="#intelligence">Intelligence</a></li>
+        <li><a href="#marketplace">Marketplace</a></li>
+        <li><a href="#people">People</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#advisory">Advisory</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <div class="nav-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span>Ask Partisan or search…</span>
+        <span class="nav-search-shortcut">⌘K</span>
+      </div>
+      <div class="nav-bell">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <button class="btn-ask">
+        ✦ Ask Partisan
+      </button>
+      <div class="nav-lang">EN</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== LIVE TICKER ===== -->
+<div class="ticker">
+  <div class="ticker-label">
+    <div class="ticker-dot"></div>
+    <span class="ticker-label-text">Live Signal</span>
+    <span class="ticker-pct">+34%</span>
+  </div>
+  <div class="ticker-track">
+    <div class="ticker-item"><span class="ticker-badge pts">PTS·25</span> Paris Tech Summit speakers list expanded — 14 new ops leads <span class="ticker-tag live">LIVE</span></div>
+    <div class="ticker-item"><span class="ticker-badge pcs">PCS·26</span> Starmer comms team restructures — 3 new agency contracts <span class="ticker-tag new">NEW</span></div>
+    <div class="ticker-item"><span class="ticker-badge de">DE·2025</span> CDU launches Telegram microtargeting pilot</div>
+    <div class="ticker-item"><span class="ticker-badge pts">PTS·25</span> Paris Tech Summit speakers list expanded — 14 new ops leads <span class="ticker-tag live">LIVE</span></div>
+    <div class="ticker-item"><span class="ticker-badge pcs">PCS·26</span> Starmer comms team restructures — 3 new agency contracts <span class="ticker-tag new">NEW</span></div>
+    <div class="ticker-item"><span class="ticker-badge de">DE·2025</span> CDU launches Telegram microtargeting pilot</div>
+  </div>
+</div>
+
+<!-- ===== HERO (dark navy) ===== -->
+<section class="hero">
+  <div class="hero-glow-3"></div>
+  <div class="container">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        The Operating System for Political Professionals
+      </div>
+      <h1>See what works.<br>Know who matters.<br><span class="accent">Act on it.</span></h1>
+      <p class="hero-desc">Partisan is the intelligence layer for modern politics — election briefings, the people behind every winning campaign, and the tools they actually use. Curated. Searchable. Actionable.</p>
+      <div class="hero-buttons">
+        <a href="#" class="btn-primary">Request access <span>→</span></a>
+        <a href="#" class="btn-secondary">Watch the briefing</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value">2,400+</div>
+          <div class="hero-stat-label">Campaigns Indexed</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">18</div>
+          <div class="hero-stat-label">Countries Covered</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">640</div>
+          <div class="hero-stat-label">Vetted Operators</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Preview -->
+    <div class="dashboard-card">
+      <div class="dash-header">
+        <div class="dash-dots">
+          <div class="dash-dot red"></div>
+          <div class="dash-dot yellow"></div>
+          <div class="dash-dot green"></div>
+        </div>
+        <span class="dash-title-bar">Partisan.OS / Dashboard</span>
+        <span class="dash-version">v1.4</span>
+      </div>
+
+      <div class="dash-trending">
+        <div class="dash-trending-label">Trending Operator</div>
+        <div class="dash-trending-header">
+          <div>
+            <div class="dash-trending-name">Léa Morand</div>
+            <div class="dash-trending-role">Digital lead · Renaissance · Paris</div>
+          </div>
+          <div class="dash-trending-stat">
+            <div class="dash-trending-number">+184</div>
+            <div class="dash-trending-sublabel">Profile Views 7D</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-chart">
+        <div class="dash-chart-header">
+          <span class="dash-chart-label">Visibility · 30D</span>
+          <span class="dash-chart-pct">▲ 42%</span>
+        </div>
+        <svg class="sparkline" viewBox="0 0 360 50">
+          <polyline points="0,40 20,38 40,35 60,37 80,32 100,30 120,33 140,28 160,25 180,27 200,22 220,18 240,20 260,15 280,12 300,14 320,10 340,8 360,5"/>
+        </svg>
+      </div>
+
+      <div class="dash-metrics">
+        <div class="dash-metric">
+          <div class="dash-metric-label">Mobilisation Index</div>
+          <div class="dash-metric-value">9.2 <span class="dash-metric-change up">+0.4</span></div>
+        </div>
+        <div class="dash-metric">
+          <div class="dash-metric-label">Earned Media</div>
+          <div class="dash-metric-value">84% <span class="dash-metric-change up">+12%</span></div>
+        </div>
+        <div class="dash-metric">
+          <div class="dash-metric-label">Door-to-Door Reach</div>
+          <div class="dash-metric-value">1.2M <span class="dash-metric-change up">+18%</span></div>
+        </div>
+        <div class="dash-metric">
+          <div class="dash-metric-label">Cost Per Contact</div>
+          <div class="dash-metric-value">€0.42 <span class="dash-metric-change down">-9%</span></div>
+        </div>
+      </div>
+
+      <div class="dash-suggest">
+        <div class="dash-suggest-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="dash-suggest-title">Suggested next move</div>
+          <div class="dash-suggest-text">3 operators in Lisbon match your turnout brief. Request intros →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INTELLIGENCE (light) ===== -->
+<section class="section" id="intelligence">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="section-label">/ Intelligence</div>
+        <h2 class="section-title">What works in modern politics</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-desc">Case studies, briefings and debriefings — written by operators, for operators. Filterable by country, election type and tactic.</p>
+        <div class="section-updated">Updated 2h ago</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <span class="filter-tag active">All</span>
+      <span class="filter-tag">Mobilisation</span>
+      <span class="filter-tag">Paid media</span>
+      <span class="filter-tag">Data & AI</span>
+      <span class="filter-tag">Comms</span>
+      <span class="filter-tag">Fundraising</span>
+      <span class="filter-tag">Field</span>
+    </div>
+
+    <div class="intel-grid">
+      <div class="intel-card">
+        <div class="intel-card-top">
+          <div class="intel-card-header">
+            <span class="intel-card-cat">FR · Presidential</span>
+            <span class="intel-card-arrow">↗</span>
+          </div>
+          <h3>How Renaissance rebuilt its ground game in 11 weeks</h3>
+          <p class="intel-card-desc">Inside the data stack, vendor mix, and field structure that delivered 4.2M door knocks across 47 priority districts.</p>
+        </div>
+        <div>
+          <div class="intel-card-metrics">
+            <div><div class="intel-metric-value">4.2M</div><div class="intel-metric-label">Doors</div></div>
+            <div><div class="intel-metric-value">11.4%</div><div class="intel-metric-label">Conversion</div></div>
+            <div><div class="intel-metric-value">€1.07</div><div class="intel-metric-label">CPV</div></div>
+          </div>
+          <div class="intel-card-tags">
+            <span class="intel-tag">Léa Morand</span>
+            <span class="intel-tag">Studio Atlas</span>
+            <span class="intel-tag">NationBuilder</span>
+          </div>
+          <div class="intel-card-footer">
+            <span>⏱ 8 min read</span>
+            <span>✓ Field-verified</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="intel-card">
+        <div class="intel-card-top">
+          <div class="intel-card-header">
+            <span class="intel-card-cat">US · Midterm</span>
+            <span class="intel-card-arrow">↗</span>
+          </div>
+          <h3>The persuasion stack that flipped Pennsylvania-08</h3>
+          <p class="intel-card-desc">Hybrid AI scriptwriting, micro-influencer activation, and a relentless SMS cadence — broken down week by week.</p>
+        </div>
+        <div>
+          <div class="intel-card-metrics">
+            <div><div class="intel-metric-value">9.8M</div><div class="intel-metric-label">SMS Sent</div></div>
+            <div><div class="intel-metric-value">+3.4pt</div><div class="intel-metric-label">Lift</div></div>
+            <div><div class="intel-metric-value">$24</div><div class="intel-metric-label">Cost/Persuaded</div></div>
+          </div>
+          <div class="intel-card-tags">
+            <span class="intel-tag">Marcus Lee</span>
+            <span class="intel-tag">Hawkfish</span>
+            <span class="intel-tag">Scale to Win</span>
+          </div>
+          <div class="intel-card-footer">
+            <span>⏱ 12 min read</span>
+            <span>✓ Field-verified</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="intel-card">
+        <div class="intel-card-top">
+          <div class="intel-card-header">
+            <span class="intel-card-cat">UK · Local</span>
+            <span class="intel-card-arrow">↗</span>
+          </div>
+          <h3>Labour's London ground operation, decoded</h3>
+          <p class="intel-card-desc">What 320,000 canvass conversations reveal about message-market fit in inner London boroughs.</p>
+        </div>
+        <div>
+          <div class="intel-card-metrics">
+            <div><div class="intel-metric-value">63</div><div class="intel-metric-label">Wards</div></div>
+            <div><div class="intel-metric-value">11.4K</div><div class="intel-metric-label">Volunteers</div></div>
+            <div><div class="intel-metric-value">78%</div><div class="intel-metric-label">Win Rate</div></div>
+          </div>
+          <div class="intel-card-tags">
+            <span class="intel-tag">Priya Shah</span>
+            <span class="intel-tag">TSE</span>
+            <span class="intel-tag">Ecanvasser</span>
+          </div>
+          <div class="intel-card-footer">
+            <span>⏱ 6 min read</span>
+            <span>✓ Field-verified</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MARKETPLACE (light) ===== -->
+<section class="section" id="marketplace">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="section-label">/ Marketplace</div>
+        <h2 class="section-title">The political ecosystem, made legible</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-desc">The political tech map, consultant register and agency register — vetted, comparable, and tied to real outcomes.</p>
+      </div>
+    </div>
+
+    <div class="market-grid">
+      <div class="market-card">
+        <div class="market-icon">N</div>
+        <div class="market-content">
+          <div class="market-header">
+            <span class="market-name">NationBuilder</span>
+            <span class="market-verified">✓ VERIFIED</span>
+            <span class="market-type">Voter CRM</span>
+            <span class="market-rating"><span class="market-star">★</span> 4.8</span>
+          </div>
+          <p class="market-desc">Field, fundraising and supporter database used by 9,000+ campaigns worldwide.</p>
+          <div class="market-footer">
+            <div class="market-tags"><span class="market-tag">CRM</span><span class="market-tag">Field</span><span class="market-tag">Fundraising</span></div>
+            <span class="market-location">Global</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="market-card">
+        <div class="market-icon">S</div>
+        <div class="market-content">
+          <div class="market-header">
+            <span class="market-name">Studio Atlas</span>
+            <span class="market-verified">✓ VERIFIED</span>
+            <span class="market-type">Creative agency</span>
+            <span class="market-rating"><span class="market-star">★</span> 4.9</span>
+          </div>
+          <p class="market-desc">Brand and political identity for European center-left coalitions and movements.</p>
+          <div class="market-footer">
+            <div class="market-tags"><span class="market-tag">Brand</span><span class="market-tag">Video</span><span class="market-tag">EU</span></div>
+            <span class="market-location">Paris · Berlin</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="market-card">
+        <div class="market-icon">S</div>
+        <div class="market-content">
+          <div class="market-header">
+            <span class="market-name">Scale to Win</span>
+            <span class="market-verified">✓ VERIFIED</span>
+            <span class="market-type">Mobilisation tech</span>
+            <span class="market-rating"><span class="market-star">★</span> 4.7</span>
+          </div>
+          <p class="market-desc">P2P texting and relational organising stack behind several US flip races.</p>
+          <div class="market-footer">
+            <div class="market-tags"><span class="market-tag">SMS</span><span class="market-tag">Relational</span><span class="market-tag">Field</span></div>
+            <span class="market-location">USA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="market-card">
+        <div class="market-icon">H</div>
+        <div class="market-content">
+          <div class="market-header">
+            <span class="market-name">Hawkfish</span>
+            <span class="market-verified">✓ VERIFIED</span>
+            <span class="market-type">Data & analytics</span>
+            <span class="market-rating"><span class="market-star">★</span> 4.6</span>
+          </div>
+          <p class="market-desc">Modeling, persuasion targeting and media mix optimisation for federal races.</p>
+          <div class="market-footer">
+            <div class="market-tags"><span class="market-tag">Data</span><span class="market-tag">Modeling</span><span class="market-tag">Paid media</span></div>
+            <span class="market-location">USA · UK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PEOPLE (light) ===== -->
+<section class="section" id="people">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="section-label">/ People · Reputation Layer</div>
+        <h2 class="section-title">Who's hot. Who's next. Who delivers.</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-desc">Profiles built like a political IMDb — campaigns worked on, talks given, outcomes shipped. Reputation, made comparable.</p>
+      </div>
+    </div>
+
+    <table class="people-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Operator</th>
+          <th>Latest Signal</th>
+          <th>Tags</th>
+          <th>7D Δ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="people-rank">#01</td>
+          <td>
+            <div class="people-operator">
+              <div class="people-avatar lm">LM</div>
+              <div><div class="people-name">Léa Morand</div><div class="people-role">Digital director · Renaissance</div></div>
+            </div>
+          </td>
+          <td class="people-signal">Built the AI scripting layer behind 4.2M door knocks.</td>
+          <td><div class="people-tags-cell"><span class="people-tag">FR-2027</span><span class="people-tag">Mobilisation</span></div></td>
+          <td><div class="people-views">+184</div><div class="people-views-label">Views</div></td>
+        </tr>
+        <tr>
+          <td class="people-rank">#02</td>
+          <td>
+            <div class="people-operator">
+              <div class="people-avatar mc">MC</div>
+              <div><div class="people-name">Marcus Lee</div><div class="people-role">Senior strategist · Hawkfish</div></div>
+            </div>
+          </td>
+          <td class="people-signal">Designed the persuasion stack that flipped PA-08.</td>
+          <td><div class="people-tags-cell"><span class="people-tag">US-2024</span><span class="people-tag">Persuasion</span></div></td>
+          <td><div class="people-views">+142</div><div class="people-views-label">Views</div></td>
+        </tr>
+        <tr>
+          <td class="people-rank">#03</td>
+          <td>
+            <div class="people-operator">
+              <div class="people-avatar ps">PS</div>
+              <div><div class="people-name">Priya Shah</div><div class="people-role">Field director · TSE</div></div>
+            </div>
+          </td>
+          <td class="people-signal">320K conversations in 9 weeks across inner London.</td>
+          <td><div class="people-tags-cell"><span class="people-tag">UK-LOCAL</span><span class="people-tag">Field</span></div></td>
+          <td><div class="people-views">+98</div><div class="people-views-label">Views</div></td>
+        </tr>
+        <tr>
+          <td class="people-rank">#04</td>
+          <td>
+            <div class="people-operator">
+              <div class="people-avatar jn">JN</div>
+              <div><div class="people-name">Jonas Nilsson</div><div class="people-role">Founder · Civic Signal</div></div>
+            </div>
+          </td>
+          <td class="people-signal">Builds the data layer behind 6 European parties.</td>
+          <td><div class="people-tags-cell"><span class="people-tag">Tech</span><span class="people-tag">EU</span></div></td>
+          <td><div class="people-views">+76</div><div class="people-views-label">Views</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== EVENTS (light) ===== -->
+<section class="section" id="events">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="section-label">/ Events</div>
+        <h2 class="section-title">Where the industry shows up</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-desc">PTS and PCS as core nodes — see who attends, who speaks, what deals emerge. Anchored offline, searchable online.</p>
+      </div>
+    </div>
+
+    <div class="events-grid">
+      <div class="event-card">
+        <div class="event-card-header">
+          <span class="event-card-code">PTS·25</span>
+          <span class="event-badge open">Tickets Open</span>
+        </div>
+        <div class="event-title">Paris Tech Summit</div>
+        <div class="event-date">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Nov 14–15, 2025 · Paris
+        </div>
+        <div class="event-metrics">
+          <div class="event-metric"><div class="event-metric-label">Speakers</div><div class="event-metric-value">84</div></div>
+          <div class="event-metric"><div class="event-metric-label">Expected Attendees</div><div class="event-metric-value">1.200</div></div>
+        </div>
+        <div class="event-footer">
+          <div class="event-avatars">
+            <div class="event-avatar-stack">
+              <div class="event-avatar-mini lm">LM</div>
+              <div class="event-avatar-mini mc">MC</div>
+              <div class="event-avatar-mini ps">PS</div>
+              <div class="event-avatar-mini jn">JN</div>
+              <div class="event-avatar-mini plus">+</div>
+            </div>
+            <span class="event-network">👥 240 in your network confirmed</span>
+          </div>
+          <button class="btn-view">View</button>
+        </div>
+      </div>
+
+      <div class="event-card">
+        <div class="event-card-header">
+          <span class="event-card-code">PCS·26</span>
+          <span class="event-badge early">Early Access</span>
+        </div>
+        <div class="event-title">Political Campaign Summit</div>
+        <div class="event-date">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Mar 04–06, 2026 · Lisbon
+        </div>
+        <div class="event-metrics">
+          <div class="event-metric"><div class="event-metric-label">Speakers</div><div class="event-metric-value">110</div></div>
+          <div class="event-metric"><div class="event-metric-label">Expected Attendees</div><div class="event-metric-value">1.800</div></div>
+        </div>
+        <div class="event-footer">
+          <div class="event-avatars">
+            <div class="event-avatar-stack">
+              <div class="event-avatar-mini lm">LM</div>
+              <div class="event-avatar-mini mc">MC</div>
+              <div class="event-avatar-mini ps">PS</div>
+              <div class="event-avatar-mini jn">JN</div>
+              <div class="event-avatar-mini plus">+</div>
+            </div>
+            <span class="event-network">👥 240 in your network confirmed</span>
+          </div>
+          <button class="btn-view">View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ADVISORY (dark navy) ===== -->
+<section class="section advisory-section" id="advisory">
+  <div class="container">
+    <div class="advisory">
+      <div class="advisory-inner">
+        <div>
+          <div class="hero-badge" style="margin-bottom: 24px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Advisory · AI Co-Pilot
+          </div>
+          <h2>From intelligence to <span class="accent">decision</span>, in three prompts.</h2>
+          <p class="advisory-desc">Tell Partisan what you're trying to solve. Get back a curated shortlist of tools, agencies and operators — with intros ready to send.</p>
+          <div class="hero-buttons">
+            <a href="#" class="btn-primary">Start a brief <span>→</span></a>
+            <a href="#" class="btn-secondary">See sample output</a>
+          </div>
+        </div>
+        <div class="chat-card">
+          <div class="chat-header">Ask.Partisan</div>
+          <div class="chat-msg user">
+            <div class="chat-msg-label">You</div>
+            <div class="chat-msg-text">I need to mobilise 18–25yo voters in 3 EU cities by April. Budget €450k.</div>
+          </div>
+          <div class="chat-msg bot">
+            <div class="chat-msg-label">Partisan</div>
+            <div class="chat-msg-text">3 case studies match. Top stack:</div>
+            <ul class="chat-list">
+              <li><span class="highlight">Studio Atlas</span> creative · €120k</li>
+              <li><span class="highlight">Scale to Win</span> P2P SMS · €95k</li>
+              <li><span class="highlight">Léa Morand</span> advisory · 8w</li>
+            </ul>
+          </div>
+          <div class="chat-actions">
+            <div class="chat-action outline">Request intros</div>
+            <div class="chat-action filled">Build plan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="nav-logo-icon">P</div>
+          <span class="nav-logo-text">Partisan</span>
+        </div>
+        <p class="footer-tagline">The place where political professionals go to see and be seen — and to act on what works.</p>
+        <div class="footer-locations">Paris · London · Washington</div>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Product</div>
+        <a href="#">Dashboard</a><a href="#">Intelligence</a><a href="#">Marketplace</a><a href="#">People</a><a href="#">Events</a><a href="#">Advisory</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <a href="#">About</a><a href="#">Manifesto</a><a href="#">Press</a><a href="#">Careers</a><a href="#">Contact</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Resources</div>
+        <a href="#">Briefings</a><a href="#">Reports</a><a href="#">Podcast</a><a href="#">Glossary</a><a href="#">Status</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Legal</div>
+        <a href="#">Terms</a><a href="#">Privacy</a><a href="#">Security</a><a href="#">Editorial standards</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Partisan. All signals reserved.</span>
+      <span class="footer-operators">Operators Only.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
